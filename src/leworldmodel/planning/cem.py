@@ -1,3 +1,4 @@
+
 # %%
 
 import torch
@@ -8,7 +9,7 @@ from leworldmodel.rollout import rollout
 # %%
 
 @torch.no_grad()
-def cem(model, Z, A_past, Z_goal, H=5, n_samples=300, n_elites=30, n_iters=30, action_low=None, action_high=None):
+def cem(model, Z, A_past, Z_goal, H=5, n_samples=300, n_elites=30, n_iters=30, action_low=None, action_high=None, mu_init=None):
     """
     Optimize a sequence of H action blocks using CEM.
 
@@ -23,6 +24,7 @@ def cem(model, Z, A_past, Z_goal, H=5, n_samples=300, n_elites=30, n_iters=30, a
         n_iters : number of CEM iterations
         action_low : (K*action_dim,), lower bounds in normalized action space
         action_high : (K*action_dim,), upper bounds in normalized action space
+        mu_init : (H, K*action_dim), optional initial mean for warm-start
 
     Output:
         U : (H, K*action_dim), optimized action sequence
@@ -55,7 +57,12 @@ def cem(model, Z, A_past, Z_goal, H=5, n_samples=300, n_elites=30, n_iters=30, a
 
     action_dim = A_past.shape[-1]
 
-    mu = torch.zeros(H, action_dim, device=Z.device)
+    if mu_init is None:
+        mu = torch.zeros(H, action_dim, device=Z.device)
+    else:
+        assert mu_init.shape == (H, action_dim)
+        mu = mu_init.to(device=Z.device, dtype=Z.dtype).clone()
+
     sigma = torch.ones(H, action_dim, device=Z.device)
 
     for _ in range(n_iters):

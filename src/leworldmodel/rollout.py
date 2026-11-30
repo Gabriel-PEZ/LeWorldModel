@@ -36,7 +36,12 @@ def rollout(model, Z, A_past, A_future):
         embedding for each trajectory, of shape (B, d).
     """
 
-    N = model.predictor.E_pos.shape[1]
+    if hasattr(model.predictor, "pos_embedding"):
+        # authors' model
+        N = model.predictor.pos_embedding.shape[1]
+    else:
+        # reimplementation
+        N = model.predictor.E_pos.shape[1]
 
     assert 1 <= Z.shape[1] <= N
     assert A_past.shape[1] == Z.shape[1] - 1
@@ -46,9 +51,19 @@ def rollout(model, Z, A_past, A_future):
 
     for t in range(A_future.shape[1]):
 
-        A = torch.cat([A_past, A_future[:, t:t+1, :]], dim=1)
+        A = torch.cat(
+            [A_past, A_future[:, t:t+1, :]],
+            dim=1,
+        )
 
-        Z_next = model.predictor(Z, A)[:, -1:, :]
+        if hasattr(model, "action_encoder"):
+            # authors' model
+            A_emb = model.action_encoder(A)
+            Z_next = model.predict(Z, A_emb)[:, -1:, :]
+        else:
+            # reimplementation
+            Z_next = model.predictor(Z, A)[:, -1:, :]
+
         predictions.append(Z_next)
 
         Z = torch.cat([Z, Z_next], dim=1)[:, -N:, :]

@@ -1,14 +1,15 @@
+
 # %%
 
 import torch
-from leworldmodel.planning.cost import latent_cost
 
+from leworldmodel.planning.cost import latent_cost
 from leworldmodel.rollout import rollout
 
 # %%
 
 @torch.no_grad()
-def mppi(model, Z, A_past, Z_goal, H=5, n_samples=300, n_iters=30, temperature=10.0):
+def mppi(model, Z, A_past, Z_goal, H=5, n_samples=300, n_iters=30, temperature=10.0, mu_init=None, action_low=None, action_high=None, sampling_std=1.0, diagnostics=None):
     """
     Optimize a sequence of H action blocks using MPPI.
 
@@ -21,6 +22,9 @@ def mppi(model, Z, A_past, Z_goal, H=5, n_samples=300, n_iters=30, temperature=1
         n_samples : number of candidate trajectories per iteration
         n_iters : number of MPPI iterations
         temperature : controls the weighting of trajectories
+        mu_init : (H, K*action_dim), optional initial mean for warm-start
+        action_low : (K*action_dim,), lower bounds in normalized action space
+        action_high : (K*action_dim,), upper bounds in normalized action space
 
     Output:
         U : (H, K*action_dim), optimized action sequence
@@ -47,13 +51,26 @@ def mppi(model, Z, A_past, Z_goal, H=5, n_samples=300, n_iters=30, temperature=1
 
     action_dim = A_past.shape[-1]
 
-    mu = torch.zeros(H, action_dim, device=Z.device)
-    sigma = torch.ones(H, action_dim, device=Z.device)
+    if mu_init is None:
+        mu = torch.zeros(H, action_dim, device=Z.device)
+    else:
+        assert mu_init.shape == (H, action_dim)
+        mu = mu_init.to(device=Z.device, dtype=Z.dtype).clone()
+
+    sigma = sampling_std * torch.ones(
+        H, action_dim, device=Z.device
+    )
 
     for _ in range(n_iters):
 
         noise = sigma * torch.randn(n_samples, H, action_dim, device=Z.device)
         A_future = mu + noise
+
+        if action_low is not None:
+            A_future = torch.maximum(A_future, action_low)
+
+        if action_high is not None:
+            A_future = torch.minimum(A_future, action_high)
 
         Z_pred = rollout(
             model,
@@ -65,7 +82,14 @@ def mppi(model, Z, A_past, Z_goal, H=5, n_samples=300, n_iters=30, temperature=1
         costs = latent_cost(Z_pred, Z_goal)
         weights = torch.softmax(-costs / temperature, dim=0)
 
-        mu = mu + (weights[:, None, None] * noise).sum(dim=0)
+        if diagnostics is not None:
+            ess = 1 / weights.square().sum()
+            diagnostics.append(ess.item())
+
+        if action_low is not None or action_high is not None:
+            mu = (weights[:, None, None] * A_future).sum(dim=0)
+        else:
+            mu = mu + (weights[:, None, None] * noise).sum(dim=0)
 
     return mu
 
