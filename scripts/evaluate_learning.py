@@ -16,7 +16,7 @@ from torch import nn
 from torch.utils.data import DataLoader, Subset
 
 from leworldmodel.data.pusht import PushTDataset
-from leworldmodel.model import LeWorldModel
+from leworldmodel.models.model import LeWorldModel
 
 # %%
 

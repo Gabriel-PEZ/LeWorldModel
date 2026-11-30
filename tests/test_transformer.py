@@ -2,7 +2,7 @@
 
 import torch
 
-from leworldmodel.transformer import TransformerBlockPredictor
+from leworldmodel.models.transformer import TransformerBlockPredictor
 
 # %%
 

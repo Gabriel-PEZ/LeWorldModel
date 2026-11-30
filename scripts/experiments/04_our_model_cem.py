@@ -16,7 +16,7 @@ from leworldmodel.experiments.pusht_eval import (
     load_or_create_pairs,
     save_results,
 )
-from leworldmodel.model import LeWorldModel
+from leworldmodel.models.model import LeWorldModel
 
 
 # %%

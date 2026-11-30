@@ -17,7 +17,7 @@ import torch
 from sklearn.linear_model import LinearRegression  # type: ignore
 from torch.utils.data import DataLoader, Dataset
 
-from leworldmodel.model import LeWorldModel
+from leworldmodel.models.model import LeWorldModel
 
 
 # %%

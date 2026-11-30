@@ -2,8 +2,8 @@
 
 import torch
 
-from leworldmodel.loss import lewm_loss
-from leworldmodel.model import LeWorldModel
+from leworldmodel.models.loss import lewm_loss
+from leworldmodel.models.model import LeWorldModel
 
 # %%
 
