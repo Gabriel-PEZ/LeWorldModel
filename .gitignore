@@ -3,13 +3,21 @@ __pycache__/
 *.py[oc]
 build/
 dist/
-!external/firebehavior/dist/
 wheels/
 *.egg-info
 
+# Tool caches and notebook checkpoints
+.cache/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
 # Virtual environments
-.venv
+.venv/
 .venv-authors/
+
+# Local research artifacts
 /data/
 /checkpoints/
 /results/
