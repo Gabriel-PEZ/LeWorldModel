@@ -17,19 +17,12 @@ import torch
 from sklearn.linear_model import LinearRegression  # type: ignore
 from torch.utils.data import DataLoader, Dataset
 
+from leworldmodel.experiments.artifacts import sha256_file
 from leworldmodel.models.model import LeWorldModel
 
 
 # %%
 # Helpers: fixed episode-disjoint split, frozen features, metrics.
-def sha256_file(path):
-    h = hashlib.sha256()
-    with path.open('rb') as f:
-        for chunk in iter(lambda: f.read(4 * 1024 * 1024), b''):
-            h.update(chunk)
-    return h.hexdigest()
-
-
 def model_hash(model):
     h = hashlib.sha256()
     for name, value in sorted(model.state_dict().items()):

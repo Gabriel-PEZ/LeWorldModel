@@ -1,7 +1,6 @@
 # %%
 """MPPI calibration on episode-disjoint PushT tasks; run cells in order."""
 import csv
-import hashlib
 import inspect
 import json
 from pathlib import Path
@@ -11,6 +10,7 @@ import numpy as np
 import torch
 
 from leworldmodel.baselines.authors import load_authors_model
+from leworldmodel.experiments.artifacts import model_hash, sha256_file
 from leworldmodel.experiments.pusht_eval import (
     PlannerPolicy,
     build_pusht_world,
@@ -125,23 +125,10 @@ print('Device:', device)
 
 # %%
 # Reproducibility and resume. Do not mix conditions from previous sweeps.
-def sha256(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
-
-
-def model_hash(model):
-    h = hashlib.sha256()
-    for key, val in model.state_dict().items():
-        h.update(key.encode())
-        h.update(str((val.dtype, tuple(val.shape))).encode())
-        h.update(val.detach().cpu().contiguous().reshape(-1).view(torch.uint8).numpy().tobytes())
-    return h.hexdigest()
-
-
 config = {'experiment': 'mppi_calibration', 'model': 'authors_pretrained_pusht',
               'model_sha256': model_hash(model), 'dataset': dataset_path.name,
-              'historical_pairs_sha256': sha256(old_pairs_path), 'seed': seed, 'split_seed': split_seed,
-              'pairs_sha256': {s: sha256(p) for s, p in pair_paths.items()},
+              'historical_pairs_sha256': sha256_file(old_pairs_path), 'seed': seed, 'split_seed': split_seed,
+              'pairs_sha256': {s: sha256_file(p) for s, p in pair_paths.items()},
               'n_screen': n_screen, 'n_refine': n_refine, 'n_test': n_test, 'n_finalists': n_finalists,
               'horizon': H, 'action_block': K, 'receding_horizon': receding_horizon,
               'goal_offset': goal_offset, 'eval_budget': eval_budget, 'n_samples': n_samples,
@@ -149,9 +136,9 @@ config = {'experiment': 'mppi_calibration', 'model': 'authors_pretrained_pusht',
               'warm_start': warm_start, 'temperatures': temperatures, 'sampling_stds': sampling_stds,
               'device': str(device), 'torch_version': str(torch.__version__),
               'action_mean': action_mean.tolist(), 'action_std': action_std.tolist(),
-              'code_sha256': {'mppi': sha256(inspect.getsourcefile(inspect.unwrap(mppi))),
-                           'evaluator': sha256(inspect.getsourcefile(PlannerPolicy)),
-                           'world_config': sha256(authors_repo / 'config' / 'eval' / 'pusht.yaml')}}
+              'code_sha256': {'mppi': sha256_file(inspect.getsourcefile(inspect.unwrap(mppi))),
+                           'evaluator': sha256_file(inspect.getsourcefile(PlannerPolicy)),
+                           'world_config': sha256_file(authors_repo / 'config' / 'eval' / 'pusht.yaml')}}
 
 
 def condition_label(lam, std):
@@ -225,7 +212,7 @@ def ranking(results, candidates):
         np.log(x[0]/10.)**2 + np.log(x[1])**2, x[0], x[1]))
 
 # %%
-# Stage 1: 21 configurations on 10 common tasks (210 evaluations).
+# Stage 1: 21 configurations on 20 common tasks (420 evaluations).
 screen_results, screen_config = load_stage('screen', grid)
 screen_results = run_stage('screen', grid, screen_results, screen_config)
 finalists = ranking(screen_results, grid)[:n_finalists]
@@ -244,7 +231,7 @@ selection = {'temperature': best_lambda, 'sampling_std': best_std,
                  'selection_rule': 'refine successes; ties: log-distance to original settings',
                  'refinement_success_rate': refine_results[condition_label(best_lambda, best_std)]['success_rate'],
                  'test_pairs_file': str(pair_paths['test'].relative_to(repo_root)),
-                 'test_pairs_sha256': sha256(pair_paths['test']),
+                 'test_pairs_sha256': sha256_file(pair_paths['test']),
                  'test_seed': seed, 'n_test': n_test,
                  'model_sha256': config['model_sha256'], 'calibration_config': config}
 (output_dir / 'selected_parameters.json').write_text(json.dumps(selection, indent=2), encoding='utf-8')

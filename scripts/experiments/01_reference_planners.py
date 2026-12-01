@@ -1,7 +1,6 @@
 # %%
 """Compare CEM and calibrated MPPI on the common historical PushT benchmark."""
 import csv
-import hashlib
 import inspect
 import json
 from pathlib import Path
@@ -11,6 +10,7 @@ import numpy as np
 import torch
 
 from leworldmodel.baselines.authors import load_authors_model
+from leworldmodel.experiments.artifacts import model_hash, sha256_file
 from leworldmodel.experiments.pusht_eval import (
     PlannerPolicy,
     build_pusht_world,
@@ -34,11 +34,6 @@ reference_path = repo_root / 'results' / 'experiments' / '01_reference_old' / 'r
 output_dir = repo_root / 'results' / 'experiments' / '01_reference'
 selection_path = calibration_dir / 'selected_parameters.json'
 pairs_path = repo_root / 'results' / 'pusht_eval_pairs_50.json'
-
-
-def sha256(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
-
 
 for path in (selection_path, pairs_path, reference_path, dataset_path,
              authors_repo / 'config' / 'eval' / 'pusht.yaml'):
@@ -65,7 +60,7 @@ warm_start = calibration['warm_start']
 assert n_eval == calibration['n_test'] == 50
 assert seed == calibration['seed']
 assert calibration['dataset'] == dataset_path.name
-assert sha256(pairs_path) == calibration['historical_pairs_sha256']
+assert sha256_file(pairs_path) == calibration['historical_pairs_sha256']
 assert (seed, n_eval, H, K, receding_horizon, goal_offset, eval_budget,
         n_samples, n_elites, n_iters, clip_actions, warm_start) == (
         42, 50, 5, 5, 5, 25, 50, 300, 30, 30, True, False)
@@ -82,7 +77,7 @@ pairs = load_or_create_pairs(dataset_path, pairs_path, seed=seed,
 assert len(pairs) == n_eval
 for stage in ('screen', 'refine'):
     path = calibration_dir / f'pairs_{stage}.json'
-    assert sha256(path) == calibration['pairs_sha256'][stage]
+    assert sha256_file(path) == calibration['pairs_sha256'][stage]
     previous = json.loads(path.read_text(encoding='utf-8'))
     assert not np.intersect1d(pairs.episodes, previous['episodes']).size
 
@@ -125,38 +120,27 @@ if any(ref_config.get(k) != v for k, v in expected.items()) or ref_config.get('w
 model = load_authors_model().eval().requires_grad_(False)
 device = next(model.parameters()).device
 action_mean, action_std = load_action_stats(dataset_path, device)
-
-
-def model_hash(model):
-    h = hashlib.sha256()
-    for key, val in model.state_dict().items():
-        h.update(key.encode())
-        h.update(str((val.dtype, tuple(val.shape))).encode())
-        h.update(val.detach().cpu().contiguous().reshape(-1).view(torch.uint8).numpy().tobytes())
-    return h.hexdigest()
-
-
 weights_hash = model_hash(model)
 if weights_hash != selection['model_sha256'] or weights_hash != calibration['model_sha256']:
     raise ValueError('The official model differs from the calibrated model.')
 if action_mean.tolist() != calibration['action_mean'] or action_std.tolist() != calibration['action_std']:
     raise ValueError('Action normalization differs from calibration.')
 code_hash = {
-    'mppi': sha256(inspect.getsourcefile(inspect.unwrap(mppi))),
-    'evaluator': sha256(inspect.getsourcefile(PlannerPolicy)),
-    'world_config': sha256(authors_repo / 'config' / 'eval' / 'pusht.yaml'),
+    'mppi': sha256_file(inspect.getsourcefile(inspect.unwrap(mppi))),
+    'evaluator': sha256_file(inspect.getsourcefile(PlannerPolicy)),
+    'world_config': sha256_file(authors_repo / 'config' / 'eval' / 'pusht.yaml'),
 }
 if code_hash != calibration['code_sha256']:
     raise ValueError('MPPI, evaluator or world configuration differs from calibration.')
-code_hash['cem'] = sha256(inspect.getsourcefile(inspect.unwrap(cem)))
+code_hash['cem'] = sha256_file(inspect.getsourcefile(inspect.unwrap(cem)))
 
 config = {
     'experiment': 'reference_calibrated', 'model': calibration['model'],
-    'benchmark': 'historical_official_sampling', 'reference_sha256': sha256(reference_path),
+    'benchmark': 'historical_official_sampling', 'reference_sha256': sha256_file(reference_path),
     'bounded_planning': True,
     'model_sha256': weights_hash, 'dataset': dataset_path.name,
-    'selection_sha256': sha256(selection_path),
-    'pairs_file': str(pairs_path.relative_to(repo_root)), 'pairs_sha256': sha256(pairs_path),
+    'selection_sha256': sha256_file(selection_path),
+    'pairs_file': str(pairs_path.relative_to(repo_root)), 'pairs_sha256': sha256_file(pairs_path),
     'seed': seed, 'n_eval': n_eval, 'horizon': H, 'action_block': K,
     'receding_horizon': receding_horizon, 'goal_offset': goal_offset,
     'eval_budget': eval_budget, 'n_samples': n_samples, 'n_elites': n_elites,

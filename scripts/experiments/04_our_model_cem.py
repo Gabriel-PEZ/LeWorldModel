@@ -1,7 +1,6 @@
 # %%
 
 import csv
-import hashlib
 import json
 from pathlib import Path
 
@@ -9,6 +8,7 @@ import numpy as np
 import torch
 from torch import nn
 
+from leworldmodel.experiments.artifacts import sha256_file
 from leworldmodel.experiments.pusht_eval import (
     PlannerPolicy,
     build_pusht_world,
@@ -108,10 +108,10 @@ for path in checkpoint_paths.values():
 
 # %%
 # Never regenerate the benchmark; compare the same ordered tasks as experiment 01.
-pairs_hash = hashlib.sha256(pairs_path.read_bytes()).hexdigest()
+pairs_hash = sha256_file(pairs_path)
 pairs = load_or_create_pairs(dataset_path, pairs_path, seed=seed,
                              n_eval=n_eval, goal_offset=goal_offset)
-if len(pairs) != n_eval or hashlib.sha256(pairs_path.read_bytes()).hexdigest() != pairs_hash:
+if len(pairs) != n_eval or sha256_file(pairs_path) != pairs_hash:
     raise RuntimeError('Unexpected change in fixed evaluation pairs')
 
 
@@ -130,14 +130,6 @@ def validate_results(data):
 # %%
 # Record checkpoint identity and evaluation protocol for safe resume.
 # Hash in chunks rather than reading potentially large checkpoints into RAM.
-def sha256_file(path):
-    digest = hashlib.sha256()
-    with path.open('rb') as f:
-        for chunk in iter(lambda: f.read(4 * 1024 * 1024), b''):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
 protocol = {
     'dataset': dataset_path.name,
     'pairs_file': str(pairs_path.relative_to(repo_root)),
