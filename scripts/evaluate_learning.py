@@ -17,6 +17,7 @@ from torch.utils.data import DataLoader, Subset
 
 from leworldmodel.data.pusht import PushTDataset
 from leworldmodel.models.model import LeWorldModel
+from leworldmodel.rollout import rollout
 
 # %%
 
@@ -201,20 +202,8 @@ else:
 @torch.no_grad()
 def rollout_from_first_state(z0, actions):
     """Open-loop predictions z1, z2, z3 from z0 and three action blocks."""
-    n_context = model.predictor.E_pos.shape[1]
-    z_history = z0                 # (B, 1, 192)
     a_history = actions[:, :0, :]  # (B, 0, 10)
-    predictions = []
-
-    for t in range(actions.shape[1]):
-        a_input = torch.cat((a_history, actions[:, t:t + 1, :]), dim=1)
-        z_next = model.predictor(z_history, a_input)[:, -1:, :]
-        predictions.append(z_next)
-
-        z_history = torch.cat((z_history, z_next), dim=1)[:, -n_context:, :]
-        a_history = a_input[:, -(z_history.shape[1] - 1):, :]
-
-    return torch.cat(predictions, dim=1)
+    return rollout(model, z0, a_history, actions)
 
 
 # %%
