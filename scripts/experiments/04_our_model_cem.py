@@ -81,7 +81,7 @@ reference_path = repo_root / 'results' / 'experiments' / '01_reference' / 'resul
 checkpoint_dir = repo_root / 'checkpoints' / 'run_02'
 output_dir = repo_root / 'results' / 'experiments' / '04_our_model_cem'
 
-epochs_to_evaluate = (10, 20, 30, 40, 50, 60)  # append 40, 50 when available; retain earlier epochs to resume
+epochs_to_evaluate = (10, 20, 30, 40, 50, 60, 70)
 seed = 42
 n_eval = 50
 H = 5

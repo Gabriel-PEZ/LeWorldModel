@@ -96,7 +96,7 @@ plt.rcParams.update({
 })
 
 x = np.arange(len(rows))
-labels = [str(ep) for ep in epochs] + ['Official LeWM']
+labels = [str(ep) for ep in epochs] + ['LeWM']
 colors = ['C0'] * len(ours) + ['gray']
 
 fig, ax = plt.subplots(figsize=(5.6, 3.2))
