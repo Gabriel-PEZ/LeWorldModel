@@ -10,6 +10,7 @@ import torch
 
 from leworldmodel.baselines.authors import load_authors_model
 from leworldmodel.experiments.artifacts import model_hash, sha256_file
+from leworldmodel.experiments.planner_comparison import paired_outcomes, summary_row, validate_result
 from leworldmodel.experiments.pusht_eval import (
     PlannerPolicy,
     build_pusht_world,
@@ -115,19 +116,6 @@ config = {
 
 # %%
 # Recover completed conditions only if the protocol is unchanged.
-def validate(data):
-    if len(data['episodes']) != n_eval or len(data['successes']) != n_eval:
-        raise ValueError('Incomplete evaluation.')
-    for r, ok, row, ep, step in zip(data['episodes'], data['successes'],
-                                    pairs.selected_rows, pairs.episodes, pairs.start_steps):
-        if (r['selected_row'], r['episode'], r['start_step']) != (int(row), int(ep), int(step)):
-            raise ValueError('Evaluation tasks or ordering differ.')
-        if bool(r['success']) != bool(ok) or 'mppi_ess' in r:
-            raise ValueError('Invalid outcome or timing diagnostics enabled.')
-        if not np.isfinite(r['time_seconds']) or r['time_seconds'] < 0:
-            raise ValueError('Invalid episode runtime.')
-
-
 output_dir.mkdir(parents=True, exist_ok=True)
 results_file = output_dir / 'results.json'
 results = {}
@@ -136,7 +124,7 @@ if results_file.is_file():
     if results.pop('config') != config or not set(results).issubset({'cem', 'mppi'}):
         raise ValueError('Existing results use another protocol. Choose a new output directory.')
     for data in results.values():
-        validate(data)
+        validate_result(data, pairs, n_eval)
     print('Recovered:', list(results))
 
 # %%
@@ -160,7 +148,7 @@ if set(results) != {'cem', 'mppi'}:
         )
         data = evaluate_planner(world, dataset, eval_callables, pairs, policy,
                                 eval_budget=eval_budget, verbose=True)
-        validate(data)
+        validate_result(data, pairs, n_eval)
         if model_hash(model) != weights_hash:
             raise RuntimeError('Frozen model changed during evaluation.')
         results[planner_name] = data
@@ -173,13 +161,8 @@ assert results.pop('config') == config
 rows = []
 for name in ('cem', 'mppi'):
     data = results[name]
-    validate(data)
-    times = np.asarray([r['time_seconds'] for r in data['episodes']])
-    successes = int(sum(data['successes']))
-    rows.append({'planner': name, 'n_eval': n_eval, 'successes': successes,
-                 'success_rate': 100 * successes / n_eval,
-                 'mean_seconds': float(times.mean()), 'std_seconds': float(times.std(ddof=1)),
-                 'total_seconds': data['time_seconds']})
+    validate_result(data, pairs, n_eval)
+    rows.append(summary_row(name, data, n_eval))
 with (output_dir / 'summary.csv').open('w', newline='', encoding='utf-8') as f:
     writer = csv.DictWriter(f, fieldnames=list(rows[0]))
     writer.writeheader()
@@ -187,10 +170,7 @@ with (output_dir / 'summary.csv').open('w', newline='', encoding='utf-8') as f:
 
 cem_ok = np.asarray(results['cem']['successes'], dtype=bool)
 mppi_ok = np.asarray(results['mppi']['successes'], dtype=bool)
-paired = {'both_success': int(sum(cem_ok & mppi_ok)),
-          'cem_only': int(sum(cem_ok & ~mppi_ok)),
-          'mppi_only': int(sum(~cem_ok & mppi_ok)),
-          'both_fail': int(sum(~cem_ok & ~mppi_ok))}
+paired = paired_outcomes(cem_ok, mppi_ok)
 with (output_dir / 'paired_outcomes.csv').open('w', newline='', encoding='utf-8') as f:
     writer = csv.DictWriter(f, fieldnames=list(paired))
     writer.writeheader()
