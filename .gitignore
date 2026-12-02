@@ -20,4 +20,26 @@ wheels/
 # Local research artifacts
 /data/
 /checkpoints/
-/results/
+
+# Allowlist the saved inputs for figures and historical protocols.
+/results/**
+!/results/**/
+!/results/archive/01_reference_old/results.json
+!/results/archive/pusht_lewm_e070/learning_metrics.csv
+!/results/experiments/01_mppi_calibration/pairs_refine.json
+!/results/experiments/01_mppi_calibration/pairs_screen.json
+!/results/experiments/01_mppi_calibration/pairs_test.json
+!/results/experiments/01_mppi_calibration/refine/results.json
+!/results/experiments/01_mppi_calibration/screen/results.json
+!/results/experiments/01_mppi_calibration/selected_parameters.json
+!/results/experiments/02_reference_planners/results.json
+!/results/experiments/03_cem_vs_mppi/results.json
+!/results/experiments/04_our_model_cem/summary.csv
+!/results/experiments/05_replanning_robustness/results.json
+!/results/experiments/06_physical_linear_probing/metrics.csv
+!/results/pusht_eval_pairs_50.json
+
+# Keep generated outputs local.
+/results/figures/
+/results/runs/
+/results/experiment_runs/

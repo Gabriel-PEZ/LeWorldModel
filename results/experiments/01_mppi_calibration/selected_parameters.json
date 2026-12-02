@@ -1,0 +1,68 @@
+{
+  "temperature": 3.0,
+  "sampling_std": 0.5,
+  "selection_rule": "refine successes; ties: log-distance to original settings",
+  "refinement_success_rate": 83.33333333333334,
+  "test_pairs_file": "results\\experiments\\02_mppi_calibration\\pairs_test.json",
+  "test_pairs_sha256": "2e1da0560da830a270bf5c24bef644aa0b1c940b9420cbc2b3c9d2546b6c74c2",
+  "test_seed": 42,
+  "n_test": 50,
+  "model_sha256": "790e5193482ac06363531f99edf5f4c83027b79d7cbe39fd76f2be732cc22d8c",
+  "calibration_config": {
+    "experiment": "mppi_calibration",
+    "model": "authors_pretrained_pusht",
+    "model_sha256": "790e5193482ac06363531f99edf5f4c83027b79d7cbe39fd76f2be732cc22d8c",
+    "dataset": "pusht_expert_train.h5",
+    "historical_pairs_sha256": "838041894c4c205d7c4d5cb11f7f97d297660c9d819a4e5e4f7320abfff9ad08",
+    "seed": 42,
+    "split_seed": 2027,
+    "pairs_sha256": {
+      "screen": "897333f97024f01575d02b087d913d4a55d9bc64426625afeb137aa5b7aa005c",
+      "refine": "8044a1a076e5270aa6c067ebe8c6b79faae374ba9518c08512ab8f7eda5a8d93",
+      "test": "2e1da0560da830a270bf5c24bef644aa0b1c940b9420cbc2b3c9d2546b6c74c2"
+    },
+    "n_screen": 20,
+    "n_refine": 30,
+    "n_test": 50,
+    "n_finalists": 3,
+    "horizon": 5,
+    "action_block": 5,
+    "receding_horizon": 5,
+    "goal_offset": 25,
+    "eval_budget": 50,
+    "n_samples": 300,
+    "n_elites_reference_cem": 30,
+    "n_iters": 30,
+    "clip_actions": true,
+    "warm_start": false,
+    "temperatures": [
+      0.1,
+      0.3,
+      1.0,
+      3.0,
+      10.0,
+      30.0,
+      100.0
+    ],
+    "sampling_stds": [
+      0.5,
+      1.0,
+      2.0
+    ],
+    "device": "cuda:0",
+    "torch_version": "2.14.1+cu130",
+    "action_mean": [
+      -0.007812564261257648,
+      0.006860687397420406
+    ],
+    "action_std": [
+      0.20846743881702423,
+      0.2067486196756363
+    ],
+    "code_sha256": {
+      "mppi": "26a3f06cde3b47ca97422cf08bd58b0fa4c243b5a5d30eebb2400dbc9a11cfc4",
+      "evaluator": "8434af1ecf05c25bed153dacd2af13f90beb8cbab172d703be68910d00bc91ee",
+      "world_config": "de6f4922b3a483600965126f4f7755783a2603ae3c17b296895aa683cb52cacc"
+    }
+  }
+}
