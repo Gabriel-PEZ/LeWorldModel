@@ -9,36 +9,40 @@ import csv
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import numpy as np
 
-# %%
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--metrics', type=Path, default=None)
-parser.add_argument('--output-dir', type=Path, default=None)
-parser.add_argument('--epoch', type=int, default=None)
+parser.add_argument('--metrics', type=Path)
+parser.add_argument('--output-dir', type=Path)
+parser.add_argument('--epoch', type=int)
 args, _ = parser.parse_known_args()
 
-root = next((p for p in (Path.cwd(), *Path.cwd().parents)
-             if (p / 'pyproject.toml').is_file()), None)
-if args.metrics is None:
+root = next(
+    (p for p in (Path.cwd(), *Path.cwd().parents) if (p / 'pyproject.toml').is_file()),
+    None,
+)
+metrics_path = args.metrics
+if metrics_path is None:
     if root is None:
         raise FileNotFoundError('Run from the repository or pass --metrics PATH.')
     metrics_path = root / 'results' / 'run_02' / 'learning_metrics.csv'
-else:
-    metrics_path = args.metrics
 
-if args.output_dir is not None:
-    output_dir = args.output_dir
-elif root is not None:
+output_dir = args.output_dir
+if output_dir is None:
+    if root is None:
+        raise ValueError('Pass --output-dir PATH when running outside the repository.')
     output_dir = root / 'results' / 'figures'
-else:
-    raise ValueError('Pass --output-dir PATH when running outside the repository.')
-output_dir.mkdir(parents=True, exist_ok=True)
 
+# %%
+# Load experimental results.
 with metrics_path.open(newline='', encoding='utf-8') as f:
     rows = list(csv.DictReader(f))
+
+# %%
+# Select a checkpoint and validate the three MSE series.
 if not rows:
     raise ValueError('No evaluated checkpoints in learning_metrics.csv.')
 by_epoch = {int(r['epoch']): r for r in rows}
@@ -63,6 +67,7 @@ wrong = values('wrong')
 persistence = values('persistence')
 
 # %%
+# Plot.
 plt.style.use('default')
 plt.rcParams.update({
     "font.size": 11,
@@ -84,11 +89,14 @@ ax.set_axisbelow(True)
 ax.grid(True, alpha=0.25)
 ax.legend(loc='upper left')
 fig.tight_layout()
+
+# %%
+# Save figures.
+output_dir.mkdir(parents=True, exist_ok=True)
 fig.savefig(output_dir / 'open_loop_prediction_poster.pdf', bbox_inches='tight')
 fig.savefig(output_dir / 'open_loop_prediction_poster.png', dpi=300, bbox_inches='tight')
 plt.close(fig)
+
 print(f'Open-loop prediction | Epoch {epoch} | {output_dir.resolve()}')
 for h, c, w, p in zip(horizons, correct, wrong, persistence):
     print(f'h={h}: correct={c:.6f}, wrong={w:.6f}, persistence={p:.6f}')
-
-# %%
