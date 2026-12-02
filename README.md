@@ -149,8 +149,23 @@ uv run --no-sync python -B -m pytest -p no:cacheprovider -q tests
 - **New experiments.** Reruns require the PushT data, the relevant checkpoint and upstream files, and the task and model settings in each script. Train locally to produce checkpoints for the reimplementation.
 - **Historical replay and resume.** Exact historical replay remains unverified. Resume checks can reject platform-specific legacy calibration paths in `03` and `run_02` checkpoint identifiers in `04`. The `05` guard rejects the published sweep because of differences in the reference digest, evaluator fingerprint and NumPy version, and because the sweep predates the current script fingerprint.
 
+## License
+
+The MIT license covers the original source code. The published results, architecture diagram, poster, and demonstration GIF are outside its scope. Third-party resources and institutional logos remain subject to their respective licenses and rights. Upstream LeWorldModel material retains its MIT terms and copyright notice. [Project license](LICENSE) · [Upstream license](https://github.com/lucas-maes/le-wm/blob/8edfeb336732b5f3ce7b8b210d0ba370a09e2cac/LICENSE)
+
 ## Acknowledgements and citation
 
 Project by **Gabriel Pézennec** and **Jules Hajjar** for the MVA Robotics course. The original LeWorldModel authors released the upstream implementation, PushT dataset and pretrained baseline used here.
 
 If you use LeWorldModel, cite Lucas Maes, Quentin Le Lidec, Damien Scieur, Yann LeCun, and Randall Balestriero (2026), arXiv:2603.19312. [LeWorldModel: Stable End-to-End Joint-Embedding Predictive Architecture from Pixels](https://arxiv.org/abs/2603.19312)
+
+```bibtex
+@article{maes_lelidec2026lewm,
+  title   = {{LeWorldModel}: Stable End-to-End Joint-Embedding Predictive Architecture from Pixels},
+  author  = {Maes, Lucas and Le Lidec, Quentin and Scieur, Damien and LeCun, Yann and Balestriero, Randall},
+  journal = {arXiv preprint arXiv:2603.19312},
+  year    = {2026},
+  doi     = {10.48550/arXiv.2603.19312},
+  url     = {https://arxiv.org/abs/2603.19312}
+}
+```
