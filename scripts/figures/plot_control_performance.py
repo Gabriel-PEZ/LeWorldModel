@@ -123,3 +123,5 @@ fig.savefig(output_dir / f'{name}.png', dpi=300, bbox_inches='tight')
 plt.close(fig)
 
 print(f'Saved {name} in {output_dir.resolve()} | {n[0]} tasks per model')
+
+# %%
