@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import re
 from pathlib import Path
 
 import h5py
@@ -27,7 +28,7 @@ project_root = next(
 )
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--run", default="run_02", choices=("run_01", "run_02"))
+parser.add_argument("--run", default="pusht_lewm")
 parser.add_argument(
     "--checkpoint", default="auto",
     help="Checkpoint filename, e.g. last.pt, best.pt, epoch_010_bn_calibrated.pt; "
@@ -38,9 +39,11 @@ parser.add_argument("--batch-size", type=int, default=16)
 parser.add_argument("--pca-episodes", type=int, default=12)
 parser.add_argument(
     "--calib-batches", type=int, default=128,
-    help="Training-only BatchNorm calibration batches for raw run_01 checkpoints.",
+    help="Training-only BatchNorm calibration batches for raw checkpoints.",
 )
 args, _ = parser.parse_known_args()
+if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", args.run):
+    parser.error("--run must start with a letter or digit and use only letters, digits, _ or -")
 if (args.max_episodes < 2 or args.batch_size < 2 or
         args.calib_batches < 1 or args.pca_episodes < 1):
     parser.error("max-episodes/batch-size >=2; calib-batches/pca-episodes >=1")
@@ -53,7 +56,7 @@ MAX_VAL_EPISODES = args.max_episodes  # one fixed window per held-out episode
 sample_tag = "" if MAX_VAL_EPISODES == 200 else f"_n{MAX_VAL_EPISODES:03d}"
 
 checkpoint_dir = project_root / "checkpoints" / args.run
-results_dir = project_root / "results" / args.run
+results_dir = project_root / "results" / "runs" / args.run
 metrics_path = results_dir / f"learning_metrics{sample_tag}.csv"
 
 if args.checkpoint == "auto":
@@ -149,7 +152,7 @@ model.load_state_dict(checkpoint["model"])
 model.eval()  # no dropout, no BN updates, no optimizer
 
 if not checkpoint.get("bn_calibrated", False):
-    # Legacy run_01 (or an interrupted run_02): learn evaluation-only
+    # For a legacy or interrupted run, learn evaluation-only
     # BatchNorm running statistics from TRAIN windows, never validation/test.
     # No weights or saved checkpoints are changed by this operation.
     train_ids = np.unique(np.concatenate((

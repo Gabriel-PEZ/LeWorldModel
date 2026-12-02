@@ -1,5 +1,6 @@
 # %%
 
+import re
 from pathlib import Path
 
 import h5py
@@ -95,14 +96,17 @@ weight_decay = 1e-3
 lamb_reg = 0.09
 warmup_epochs = 1
 
-# to resume training from last checkpoint
-RESUME = True
+run_name = "pusht_lewm"
+RESUME = False
 
-# Use run_02 so the existing run_01 is not overwritten.
-checkpoint_dir = project_root / "checkpoints" / "run_02"
+if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", run_name):
+    raise ValueError("Run name must start with a letter or digit and use only letters, digits, _ or -.")
+checkpoint_dir = project_root / "checkpoints" / run_name
 checkpoint_path = checkpoint_dir / "last.pt"
 
 if RESUME:
+    if not checkpoint_path.is_file():
+        raise FileNotFoundError(f"Resume checkpoint not found: {checkpoint_path}")
     checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
     if checkpoint.get("epochs_per_session", epochs) != epochs:
         raise ValueError("Do not change epochs between resumed sessions")
@@ -114,10 +118,10 @@ if RESUME:
     session = global_epoch // epochs
     start_epoch = global_epoch % epochs
 else:
-    if checkpoint_path.exists():
+    if checkpoint_dir.exists():
         raise FileExistsError(
-            f"{checkpoint_path} already exists. "
-            "Set RESUME=True or choose a new run directory."
+            f"{checkpoint_dir} already exists. "
+            "Set RESUME=True to continue from last.pt, or choose a new run_name."
         )
     checkpoint = None
     session = 0
@@ -328,7 +332,7 @@ if RESUME:
 
 # %%
 
-checkpoint_dir.mkdir(parents=True, exist_ok=True)
+checkpoint_dir.mkdir(parents=True, exist_ok=RESUME)
 
 history = checkpoint["history"] if RESUME else {
     "train_loss": [],

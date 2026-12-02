@@ -28,7 +28,7 @@ metrics_path = args.metrics
 if metrics_path is None:
     if root is None:
         raise FileNotFoundError('Run from the repository or pass --metrics PATH.')
-    metrics_path = root / 'results' / 'run_02' / 'learning_metrics.csv'
+    metrics_path = root / 'results' / 'archive' / 'pusht_lewm_e070' / 'learning_metrics.csv'
 
 output_dir = args.output_dir
 if output_dir is None:

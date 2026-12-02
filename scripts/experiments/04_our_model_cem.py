@@ -2,6 +2,7 @@
 
 import csv
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -78,8 +79,11 @@ dataset_path = repo_root / 'data' / 'pusht' / 'pusht_expert_train.h5'
 authors_repo = repo_root.parent / 'le-wm-official'
 pairs_path = repo_root / 'results' / 'pusht_eval_pairs_50.json'
 reference_path = repo_root / 'results' / 'experiments' / '02_reference_planners' / 'results.json'
-checkpoint_dir = repo_root / 'checkpoints' / 'run_02'
-output_dir = repo_root / 'results' / 'experiment_runs' / '04_our_model_cem'
+run_name = 'pusht_lewm'
+if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]*', run_name):
+    raise ValueError('Run name must start with a letter or digit and use only letters, digits, _ or -.')
+checkpoint_dir = repo_root / 'checkpoints' / run_name
+output_dir = repo_root / 'results' / 'experiment_runs' / '04_our_model_cem' / run_name
 
 epochs_to_evaluate = (10, 20, 30, 40, 50, 60, 70)
 seed = 42
@@ -140,7 +144,7 @@ protocol = {
     'bounded_planning': True,
 }
 config = {
-    **protocol, 'experiment': 'our_model_cem', 'model': 'run_02',
+    **protocol, 'experiment': 'our_model_cem', 'model': run_name,
     'planner': 'cem', 'warm_start': warm_start, 'bn_calibrated': True,
     'action_stats': 'from_each_training_checkpoint', 'pairs_sha256': pairs_hash,
     'device': str(device),

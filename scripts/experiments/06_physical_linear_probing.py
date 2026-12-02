@@ -8,6 +8,7 @@ import csv
 import gc
 import hashlib
 import json
+import re
 from pathlib import Path
 
 import h5py
@@ -183,8 +184,11 @@ def write_csv(path, records):
 repo_root = next(p for p in (Path.cwd(), *Path.cwd().parents)
                  if (p / 'pyproject.toml').is_file())
 data_path = repo_root / 'data' / 'pusht' / 'pusht_expert_train.h5'
-checkpoint_dir = repo_root / 'checkpoints' / 'run_02'
-output_dir = repo_root / 'results' / 'experiment_runs' / '06_physical_linear_probing'
+run_name = 'pusht_lewm'
+if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]*', run_name):
+    raise ValueError('Run name must start with a letter or digit and use only letters, digits, _ or -.')
+checkpoint_dir = repo_root / 'checkpoints' / run_name
+output_dir = repo_root / 'results' / 'experiment_runs' / '06_physical_linear_probing' / run_name
 state_key = 'state'
 # stable-worldmodel PushT: first five entries agent xy, block xy, angle radians.
 # Check the printed schema against YOUR dataset if using a different version.
