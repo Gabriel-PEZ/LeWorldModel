@@ -1,4 +1,4 @@
-# LeWorldModel — PyTorch Implementation
+# LeWorldModel — PyTorch Reimplementation
 
 We reimplement LeWorldModel from scratch in PyTorch and use PushT to compare CEM and MPPI, evaluate adaptive replanning under execution noise, and probe what the learned representations encode about physical state. LeWorldModel uses a joint-embedding predictive architecture (JEPA) to learn action-conditioned latent dynamics from pixels for model predictive control. This project was developed for the Robotics course of the MVA Master's program at ENS Paris-Saclay. [Original paper](https://arxiv.org/abs/2603.19312) · [Official implementation](https://github.com/lucas-maes/le-wm) · [Project poster](assets/poster.pdf)
 
