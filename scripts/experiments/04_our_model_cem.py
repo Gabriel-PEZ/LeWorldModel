@@ -77,9 +77,9 @@ repo_root = next(p for p in (Path.cwd(), *Path.cwd().parents)
 dataset_path = repo_root / 'data' / 'pusht' / 'pusht_expert_train.h5'
 authors_repo = repo_root.parent / 'le-wm-official'
 pairs_path = repo_root / 'results' / 'pusht_eval_pairs_50.json'
-reference_path = repo_root / 'results' / 'experiments' / '01_reference' / 'results.json'
+reference_path = repo_root / 'results' / 'experiments' / '02_reference_planners' / 'results.json'
 checkpoint_dir = repo_root / 'checkpoints' / 'run_02'
-output_dir = repo_root / 'results' / 'experiments' / '04_our_model_cem'
+output_dir = repo_root / 'results' / 'experiment_runs' / '04_our_model_cem'
 
 epochs_to_evaluate = (10, 20, 30, 40, 50, 60, 70)
 seed = 42
@@ -92,9 +92,9 @@ eval_budget = 50
 n_samples = 300
 n_elites = 30
 n_iters = 30
-temperature = 10.0  # unused by CEM; same PlannerPolicy signature as 01
+temperature = 10.0  # unused by CEM; same PlannerPolicy signature as 02
 clip_actions = True
-warm_start = False  # no warm-start in reference 01
+warm_start = False  # no warm-start in reference 02
 
 device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 for path in (dataset_path, authors_repo / 'config' / 'eval' / 'pusht.yaml', pairs_path):
@@ -107,7 +107,7 @@ for path in checkpoint_paths.values():
         raise FileNotFoundError(path)
 
 # %%
-# Never regenerate the benchmark; compare the same ordered tasks as experiment 01.
+# Never regenerate the benchmark; compare the same ordered tasks as experiment 02.
 pairs_hash = sha256_file(pairs_path)
 pairs = load_or_create_pairs(dataset_path, pairs_path, seed=seed,
                              n_eval=n_eval, goal_offset=goal_offset)

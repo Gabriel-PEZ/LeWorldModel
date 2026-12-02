@@ -29,10 +29,10 @@ repo_root = next(p for p in (Path.cwd(), *Path.cwd().parents)
                  if (p / 'pyproject.toml').is_file())
 dataset_path = repo_root / 'data' / 'pusht' / 'pusht_expert_train.h5'
 authors_repo = repo_root.parent / 'le-wm-official'
-calibration_dir = repo_root / 'results' / 'experiments' / '02_mppi_calibration'
-reference_path = repo_root / 'results' / 'experiments' / '01_reference_old' / 'results.json'
-# Never overwrite the reference used by experiments 04 and 05.
-output_dir = repo_root / 'results' / 'experiments' / '01_reference'
+calibration_dir = repo_root / 'results' / 'experiment_runs' / '01_mppi_calibration'
+reference_path = repo_root / 'results' / 'archive' / '01_reference_old' / 'results.json'
+# Keep new runs separate from the published reference used by experiments 04 and 05.
+output_dir = repo_root / 'results' / 'experiment_runs' / '02_reference_planners'
 selection_path = calibration_dir / 'selected_parameters.json'
 pairs_path = repo_root / 'results' / 'pusht_eval_pairs_50.json'
 

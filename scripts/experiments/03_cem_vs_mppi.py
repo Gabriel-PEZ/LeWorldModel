@@ -28,8 +28,8 @@ repo_root = next(p for p in (Path.cwd(), *Path.cwd().parents)
                  if (p / 'pyproject.toml').is_file())
 dataset_path = repo_root / 'data' / 'pusht' / 'pusht_expert_train.h5'
 authors_repo = repo_root.parent / 'le-wm-official'
-calibration_dir = repo_root / 'results' / 'experiments' / '02_mppi_calibration'
-output_dir = repo_root / 'results' / 'experiments' / '03_cem_vs_mppi'
+calibration_dir = repo_root / 'results' / 'experiment_runs' / '01_mppi_calibration'
+output_dir = repo_root / 'results' / 'experiment_runs' / '03_cem_vs_mppi'
 selection_path = calibration_dir / 'selected_parameters.json'
 pairs_path = calibration_dir / 'pairs_test.json'
 

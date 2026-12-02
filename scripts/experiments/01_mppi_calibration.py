@@ -22,13 +22,14 @@ from leworldmodel.experiments.pusht_eval import (
 from leworldmodel.planning.mppi import mppi
 
 # %%
-# Configuration: same optimization and execution budget as experiment 01.
+# Configuration: same optimization and execution budget as the reference comparison (02).
 repo_root = next(p for p in (Path.cwd(), *Path.cwd().parents)
                  if (p / 'pyproject.toml').is_file())
 dataset_path = repo_root / 'data' / 'pusht' / 'pusht_expert_train.h5'
 authors_repo = repo_root.parent / 'le-wm-official'
 old_pairs_path = repo_root / 'results' / 'pusht_eval_pairs_50.json'
-output_dir = repo_root / 'results' / 'experiments' / '02_mppi_calibration'
+# Write new calibration runs separately from the published results.
+output_dir = repo_root / 'results' / 'experiment_runs' / '01_mppi_calibration'
 output_dir.mkdir(parents=True, exist_ok=True)
 
 seed = 42

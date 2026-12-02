@@ -11,7 +11,7 @@ repo_root = next(
     p for p in (Path.cwd(), *Path.cwd().parents)
     if (p / "pyproject.toml").is_file()
 )
-results_dir = repo_root / "results" / "experiments" / "05_robustness"
+results_dir = repo_root / "results" / "experiments" / "05_replanning_robustness"
 output_dir = repo_root / "results" / "figures"
 
 # %%

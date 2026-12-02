@@ -1,5 +1,5 @@
 # %%
-"""Render poster figures from experiment 07; no model inference required."""
+"""Render poster figures from experiment 06; no model inference required."""
 
 import argparse
 import csv
@@ -25,7 +25,7 @@ if metrics_path is None:
     )
     if root is None:
         raise FileNotFoundError("Run from the repository or pass --metrics PATH.")
-    metrics_path = root / "results" / "experiments" / "07_physical_linear_probing" / "metrics.csv"
+    metrics_path = root / "results" / "experiments" / "06_physical_linear_probing" / "metrics.csv"
 
 output_dir = args.output_dir or metrics_path.parent.parent.parent / "figures"
 SHOW_INTERVALS = False

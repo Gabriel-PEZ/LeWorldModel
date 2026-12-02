@@ -10,7 +10,7 @@ import numpy as np
 repo_root = next(
     p for p in (Path.cwd(), *Path.cwd().parents) if (p / 'pyproject.toml').is_file()
 )
-results_dir = repo_root / 'results' / 'experiments' / '02_mppi_calibration'
+results_dir = repo_root / 'results' / 'experiments' / '01_mppi_calibration'
 output_dir = repo_root / 'results' / 'figures'
 
 # %%
@@ -18,7 +18,7 @@ output_dir = repo_root / 'results' / 'figures'
 screen_path = results_dir / 'screen' / 'results.json'
 refine_path = results_dir / 'refine' / 'results.json'
 if not screen_path.is_file():
-    raise FileNotFoundError(f'Run 02_mppi_calibration.py first: {screen_path}')
+    raise FileNotFoundError(f'Missing published screening results from 01_mppi_calibration.py: {screen_path}')
 
 screen_results = json.loads(screen_path.read_text(encoding='utf-8'))
 config = screen_results.pop('config')

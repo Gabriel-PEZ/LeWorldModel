@@ -13,7 +13,7 @@ repo_root = next(
 # Use the historical benchmark by default; the independent test remains available.
 benchmark = 'reference'  # 'reference' or 'held_out'
 benchmarks = {
-    'reference': ('01_reference', 'cem_vs_mppi_reference_poster'),
+    'reference': ('02_reference_planners', 'cem_vs_mppi_reference_poster'),
     'held_out': ('03_cem_vs_mppi', 'cem_vs_mppi_poster'),
 }
 experiment, figure_name = benchmarks[benchmark]

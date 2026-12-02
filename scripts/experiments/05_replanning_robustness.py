@@ -320,8 +320,9 @@ root = next(p for p in (Path.cwd(), *Path.cwd().parents) if (p / "pyproject.toml
 dataset_path = root / "data" / "pusht" / "pusht_expert_train.h5"
 authors_repo = root.parent / "le-wm-official"
 pairs_path = root / "results" / "pusht_eval_pairs_50.json"
-ref_path = root / "results" / "experiments" / "01_reference" / "results.json"
-out = root / "results" / "experiments" / "05_robustness"
+ref_path = root / "results" / "experiments" / "02_reference_planners" / "results.json"
+# The published sweep has separate historical provenance. Write new runs elsewhere.
+out = root / "results" / "experiment_runs" / "05_replanning_robustness"
 seed, n_eval, goal_offset, eval_budget = 42, 50, 25, 50
 noise_seed = 1234  # independent of PyTorch / CEM; fixed before evaluation
 sigmas = [0., .05, .1, .2, .3]
@@ -346,13 +347,13 @@ ref_expected = {"model": "authors_pretrained_pusht", "dataset": dataset_path.nam
                     "eval_budget": 50, "n_samples": 300, "n_elites": 30, "n_iters": 30,
                     "clip_actions": True, "bounded_planning": True}
 if any(ref_cfg.get(k) != v for k, v in ref_expected.items()) or ref_cfg.get("warm_start", False):
-    raise RuntimeError("Experiment 01 configuration differs")
+    raise RuntimeError("Experiment 02 configuration differs")
 ref_records = reference["cem"]["episodes"]
 if len(ref_records) != n_eval or len(reference["cem"]["successes"]) != n_eval or any(
     (int(r["selected_row"]), int(r["episode"]), int(r["start_step"])) != (int(row), int(ep), int(step))
     for r, row, ep, step in zip(ref_records, pairs.selected_rows, pairs.episodes, pairs.start_steps)
 ):
-    raise RuntimeError("Experiment 01 pairs differ")
+    raise RuntimeError("Experiment 02 pairs differ")
 
 # %%
 # Load the frozen model and check the actual planner interfaces.
@@ -366,7 +367,7 @@ preflight(model, mean, std)
 # Record the actual code used; refuse to mix old/new implementations on resume.
 code_hash = {}
 # Use the repository file explicitly: __file__ may be unavailable in VS Code cells.
-script_path = root / "scripts" / "experiments" / "05_replanning_robustess.py"
+script_path = root / "scripts" / "experiments" / "05_replanning_robustness.py"
 code_hash["script"] = sha256(script_path)
 for label, obj in (("planner", pe.PlannerPolicy), ("cem", pe.cem), ("model_loader", load_authors_model)):
     path = inspect.getsourcefile(obj)
@@ -440,7 +441,7 @@ if result_file.is_file():
 # %%
 # Evaluate all missing strategy/noise combinations and save each condition.
 world, dataset, callables = pe.build_pusht_world(dataset_path, authors_repo, eval_budget=eval_budget)
-# Start with the nominal reference. Report differences from exp. 01 without blocking.
+# Start with the nominal reference. Report differences from exp. 02 without blocking.
 for sigma in sigmas:
     for strategy in strategies:
         label = f"{strategy}_sigma_{sigma:g}"
@@ -462,14 +463,14 @@ for sigma in sigmas:
             old = np.asarray(reference["cem"]["successes"], dtype=bool)
             new = np.asarray(results[label]["successes"], dtype=bool)
             n_diff = int(np.count_nonzero(old != new))
-            print(f"Experiment 01 nominal reference: {old.sum()}/{len(old)}")
+            print(f"Experiment 02 nominal reference: {old.sum()}/{len(old)}")
             print(f"Experiment 05 nominal reference: {new.sum()}/{len(new)}")
             print(f"Different outcomes: {n_diff}/{len(old)}")
             if n_diff:
-                print("WARNING: Nominal reference differs from exp. 01. "
+                print("WARNING: Nominal reference differs from exp. 02. "
                       "Continuing with the measured exp. 05 reference.")
             else:
-                print("Nominal reference matches experiment 01 task-by-task.")
+                print("Nominal reference matches experiment 02 task-by-task.")
 
 # %%
 # Save JSON, episode CSV, summary and paired outcomes.
